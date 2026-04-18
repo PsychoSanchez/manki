@@ -1,0 +1,134 @@
+use chrono::{DateTime, Duration, Utc};
+use rusqlite::Row;
+use tauri::State;
+
+use crate::db::DbState;
+use crate::dictionary;
+use crate::models::Word;
+
+#[tauri::command]
+pub fn lookup_word(word: String) -> Result<String, String> {
+    dictionary::lookup_word(&word)
+}
+
+#[tauri::command]
+pub fn save_word(
+    word: String,
+    translation: String,
+    state: State<'_, DbState>,
+) -> Result<Word, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let now = Utc::now().to_rfc3339();
+
+    conn.execute(
+        "INSERT INTO words (original, translation, language, created_at, next_review_at)
+         VALUES (?1, ?2, 'de', ?3, ?3)
+         ON CONFLICT(original) DO UPDATE SET
+           translation = excluded.translation",
+        rusqlite::params![word, translation, now],
+    )
+    .map_err(|e| e.to_string())?;
+
+    let w = conn
+        .query_row(
+            "SELECT id, original, translation, language, created_at, next_review_at
+             FROM words WHERE original = ?1",
+            rusqlite::params![word],
+            row_to_word,
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(w)
+}
+
+#[tauri::command]
+pub fn get_history(state: State<'_, DbState>) -> Result<Vec<Word>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, original, translation, language, created_at, next_review_at
+             FROM words ORDER BY created_at DESC",
+        )
+        .map_err(|e| e.to_string())?;
+
+    let words = stmt
+        .query_map([], row_to_word)
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    Ok(words)
+}
+
+#[tauri::command]
+pub fn get_cards_for_review(state: State<'_, DbState>) -> Result<Vec<Word>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let now = Utc::now().to_rfc3339();
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, original, translation, language, created_at, next_review_at
+             FROM words WHERE next_review_at <= ?1 ORDER BY next_review_at ASC",
+        )
+        .map_err(|e| e.to_string())?;
+
+    let words = stmt
+        .query_map(rusqlite::params![now], row_to_word)
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    Ok(words)
+}
+
+#[tauri::command]
+pub fn mark_review(
+    word_id: i64,
+    remembered: bool,
+    state: State<'_, DbState>,
+) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let now = Utc::now();
+
+    conn.execute(
+        "INSERT INTO review_sessions (word_id, reviewed_at, remembered) VALUES (?1, ?2, ?3)",
+        rusqlite::params![word_id, now.to_rfc3339(), remembered as i64],
+    )
+    .map_err(|e| e.to_string())?;
+
+    let streak: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM review_sessions WHERE word_id = ?1 AND remembered = 1",
+            rusqlite::params![word_id],
+            |row| row.get(0),
+        )
+        .unwrap_or(0);
+
+    let days = if remembered {
+        2_i64.pow((streak - 1).max(0) as u32).min(30)
+    } else {
+        1
+    };
+
+    let next_review = now + Duration::days(days);
+    conn.execute(
+        "UPDATE words SET next_review_at = ?1 WHERE id = ?2",
+        rusqlite::params![next_review.to_rfc3339(), word_id],
+    )
+    .map_err(|e| e.to_string())?;
+
+    Ok(())
+}
+
+fn row_to_word(row: &Row<'_>) -> rusqlite::Result<Word> {
+    let created_at: String = row.get(4)?;
+    let next_review_at: String = row.get(5)?;
+    Ok(Word {
+        id: row.get(0)?,
+        original: row.get(1)?,
+        translation: row.get(2)?,
+        language: row.get(3)?,
+        created_at: DateTime::parse_from_rfc3339(&created_at)
+            .unwrap_or_default()
+            .with_timezone(&Utc),
+        next_review_at: DateTime::parse_from_rfc3339(&next_review_at)
+            .unwrap_or_default()
+            .with_timezone(&Utc),
+    })
+}

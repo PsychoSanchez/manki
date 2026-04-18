@@ -2,38 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="stylesheet" href="styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tauri App</title>
+    <title>Manki</title>
+    <link rel="stylesheet" href="styles.css" />
     <script type="module" src="/main.js" defer></script>
   </head>
-
   <body>
-    <main class="container">
-      <h1>Welcome to Tauri</h1>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="search">Search</button>
+      <button class="tab-btn" data-tab="history">History</button>
+      <button class="tab-btn" data-tab="repetition">Repetition</button>
+    </nav>
 
-      <div class="row">
-        <a href="https://tauri.app" target="_blank">
-          <img src="/assets/tauri.svg" class="logo tauri" alt="Tauri logo" />
-        </a>
-        <a
-          href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"
-          target="_blank"
-        >
-          <img
-            src="/assets/javascript.svg"
-            class="logo vanilla"
-            alt="JavaScript logo"
-          />
-        </a>
-      </div>
-      <p>Click on the Tauri logo to learn more about the framework</p>
+    <main>
+      <!-- SEARCH TAB -->
+      <section id="tab-search" class="tab-panel active">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Type a word to look up…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="search-status" class="status-text"></div>
+        <div id="saved-badge" class="saved-badge hidden">✓ Saved to history</div>
+        <div id="definition-box" class="definition-box hidden"></div>
+      </section>
 
-      <form class="row" id="greet-form">
-        <input id="greet-input" placeholder="Enter a name..." />
-        <button type="submit">Greet</button>
-      </form>
-      <p id="greet-msg"></p>
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab-panel">
+        <div id="history-empty" class="empty-state">No words yet. Search for something!</div>
+        <ul id="history-list" class="word-list hidden"></ul>
+      </section>
+
+      <!-- REPETITION TAB -->
+      <section id="tab-repetition" class="tab-panel">
+        <div id="review-empty" class="empty-state">No cards due for review. Come back later!</div>
+        <div id="review-area" class="hidden">
+          <p class="review-counter">
+            Card <span id="card-current">1</span> of <span id="card-total">?</span>
+          </p>
+          <div id="flashcard" class="flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <span id="card-original"></span>
+              </div>
+              <div class="flashcard-back">
+                <span id="card-translation"></span>
+              </div>
+            </div>
+          </div>
+          <p class="flip-hint">Click card to reveal definition</p>
+          <div id="review-actions" class="review-actions hidden">
+            <button id="btn-forgot" class="btn-forgot">Forgot</button>
+            <button id="btn-remembered" class="btn-remembered">Remembered</button>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>
