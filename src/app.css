@@ -1,15 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Lora:wght@400;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-accent: #646cff;
-  --color-accent-dark: #535bf2;
-  --color-card-bg: #ffffff;
-  --color-border: #e0e0e0;
+  --color-accent: #c8a84b;
+  --color-accent-dark: #a88835;
+  --color-card-bg: #181612;
+  --color-border: #2a2720;
 }
 
 @layer base {
   :root {
-    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+    font-family: 'Lora', Georgia, serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -40,8 +41,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
-  padding: 1.25rem;
+  border-radius: 3px;
+  padding: 1.5rem;
   text-align: center;
   overflow: hidden;
   backface-visibility: hidden;
@@ -67,13 +68,4 @@
 
 .no-animations .flashcard-face {
   transition: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  @theme {
-    --color-accent: #818cf8;
-    --color-accent-dark: #6366f1;
-    --color-card-bg: #1e1e2e;
-    --color-border: #2e2e42;
-  }
 }

@@ -58,7 +58,7 @@
     }
 
     currentWord = word;
-    status = "Looking up…";
+    status = "looking up…";
     saved = false;
     entry = null;
     errorMsg = null;
@@ -83,62 +83,70 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <input
-    type="text"
-    placeholder="Type a word to look up…"
-    autocomplete="off"
-    spellcheck={false}
-    bind:value={query}
-    onblur={onBlur}
-    class="mb-2 w-full rounded-lg border border-(--color-border) bg-(--color-card-bg) px-3.5 py-2.5 text-[1.15rem] outline-none transition-colors focus:border-(--color-accent)"
-  />
+  <!-- Search input — editorial bottom-border style -->
+  <div class="border-b border-[#2a2720] pb-2">
+    <input
+      type="text"
+      placeholder="enter a word…"
+      autocomplete="off"
+      spellcheck={false}
+      bind:value={query}
+      onblur={onBlur}
+      class="w-full bg-transparent font-['Cormorant_Garamond'] text-[1.6rem] font-semibold text-[#e4dece] placeholder-[#2e2b25] outline-none"
+    />
+  </div>
 
-  <div class="mb-1 min-h-[1.2em] text-[0.82rem] text-gray-400">{status}</div>
+  <!-- Status / feedback line -->
+  <div class="mt-2 min-h-[1.2em] font-['DM_Mono'] text-[0.8rem] tracking-[0.02em] text-[#7a6e5e]">
+    {status}
+  </div>
 
   {#if saved}
-    <div class="mb-2 text-[0.82rem] font-medium text-green-500">✓ Saved to history</div>
+    <div class="font-['DM_Mono'] text-[0.8rem] text-[#6a9e58]">✓ saved</div>
   {/if}
 
   {#if errorMsg}
-    <div class="rounded-lg border border-(--color-border) bg-(--color-card-bg) p-4">
-      <p class="text-[0.9rem] text-red-500">{errorMsg}</p>
-    </div>
+    <div class="mt-1 font-['DM_Mono'] text-[0.85rem] text-[#b5524f]">{errorMsg}</div>
   {/if}
 
   {#if entry}
-    <div
-      class="overflow-y-auto rounded-[10px] border border-(--color-border) bg-(--color-card-bg) px-[1.1rem] py-4 text-[0.9rem] leading-[1.65]"
-    >
+    <div class="mt-3 overflow-y-auto">
       {#if entry.part_of_speech}
-        <span
-          class="mb-[0.4rem] inline-block text-[0.72rem] font-semibold tracking-[0.05em] uppercase text-(--color-accent)"
-        >
+        <div class="mb-2 font-['DM_Mono'] text-[0.72rem] tracking-[0.12em] uppercase text-[color:var(--color-accent)]">
           {entry.part_of_speech}
-        </span>
+        </div>
       {/if}
       {#if entry.translation}
-        <p class="mb-2 text-[1.05rem] font-semibold text-(--color-accent)">{entry.translation}</p>
+        <p class="mb-3 font-['Cormorant_Garamond'] text-[1.4rem] font-semibold leading-snug text-[color:var(--color-accent)]">
+          {entry.translation}
+        </p>
       {/if}
       {#if entry.definition}
-        <p class="mb-3 text-[0.95rem]">{entry.definition}</p>
+        <p class="mb-4 border-t border-[#2a2720] pt-3 text-[0.95rem] leading-[1.7] text-[#e4dece]">
+          {entry.definition}
+        </p>
       {/if}
-      {#if entry.synonyms.length}
-        <div class="mb-[0.35rem] text-[0.82rem] text-gray-500">
-          <strong>Synonyme:</strong>
-          {entry.synonyms.join(", ")}
+      {#if entry.synonyms.length || entry.typical_connections.length}
+        <div class="space-y-1.5 border-t border-[#2a2720] pt-3">
+          {#if entry.synonyms.length}
+            <div class="font-['DM_Mono'] text-[0.82rem] text-[#9a9080]">
+              <span class="text-[#c8a84b]">syn</span>
+              {" — "}{entry.synonyms.join(", ")}
+            </div>
+          {/if}
+          {#if entry.typical_connections.length}
+            <div class="font-['DM_Mono'] text-[0.82rem] text-[#9a9080]">
+              <span class="text-[#c8a84b]">col</span>
+              {" — "}{entry.typical_connections.join(", ")}
+            </div>
+          {/if}
         </div>
       {/if}
-      {#if entry.typical_connections.length}
-        <div class="mb-[0.35rem] text-[0.82rem] text-gray-500">
-          <strong>Verbindungen:</strong>
-          {entry.typical_connections.join(", ")}
-        </div>
-      {/if}
-      <details class="mt-3">
-        <summary class="cursor-pointer select-none text-[0.78rem] text-gray-400">Volltext</summary>
-        <pre class="mt-1.5 overflow-wrap-break-word whitespace-pre-wrap text-[0.75rem] text-gray-300"
-          >{entry.raw}</pre
-        >
+      <details class="mt-4 border-t border-[#2a2720] pt-3">
+        <summary class="cursor-pointer select-none font-['DM_Mono'] text-[0.75rem] tracking-[0.08em] uppercase text-[#5a5040] hover:text-[#7a6e5e]">
+          raw text
+        </summary>
+        <pre class="mt-2 overflow-wrap-break-word whitespace-pre-wrap font-['DM_Mono'] text-[0.78rem] text-[#6b6354]">{entry.raw}</pre>
       </details>
     </div>
   {/if}

@@ -25,71 +25,77 @@
   }
 </script>
 
-<div class="mx-auto max-w-sm pt-6">
+<div class="mx-auto max-w-sm pt-4">
   {#if !loaded}
-    <p class="text-center text-[0.95rem] text-gray-400">Loading…</p>
+    <p class="text-center font-['DM_Mono'] text-[0.88rem] text-[#7a6e5e]">Loading…</p>
   {:else}
-    <div class="flex flex-col gap-1">
-      <h2 class="mb-4 text-[1rem] font-semibold text-gray-700 dark:text-gray-300">Settings</h2>
+    <div class="flex flex-col">
+      <div class="mb-6 border-b border-[#2a2720] pb-4">
+        <h2 class="font-['Cormorant_Garamond'] text-[1.6rem] font-semibold text-[#e4dece]">
+          Settings
+        </h2>
+      </div>
 
-      <!-- Animations -->
-      <label class="flex cursor-pointer items-center justify-between rounded-xl border border-(--color-border) bg-(--color-card-bg) px-4 py-3.5">
-        <span class="text-[0.92rem]">Card flip animations</span>
-        <input
-          type="checkbox"
-          class="h-4 w-4 accent-(--color-accent)"
-          bind:checked={settings.animations_enabled}
-          onchange={persist}
-        />
-      </label>
+      <div class="flex flex-col">
+        <!-- Animations -->
+        <label class="flex cursor-pointer items-center justify-between border-b border-[#2a2720] py-4">
+          <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Card flip animations</span>
+          <input
+            type="checkbox"
+            class="h-4 w-4 accent-[#c8a84b]"
+            bind:checked={settings.animations_enabled}
+            onchange={persist}
+          />
+        </label>
 
-      <!-- Repetition scheduling -->
-      <label class="flex cursor-pointer items-center justify-between rounded-xl border border-(--color-border) bg-(--color-card-bg) px-4 py-3.5">
-        <div>
-          <span class="text-[0.92rem]">Spaced repetition scheduling</span>
-          <p class="mt-0.5 text-[0.78rem] text-gray-400">
-            {settings.repetition_scheduling_enabled
-              ? "Only shows cards that are due"
-              : "Shows all cards every session"}
-          </p>
-        </div>
-        <input
-          type="checkbox"
-          class="h-4 w-4 accent-(--color-accent)"
-          bind:checked={settings.repetition_scheduling_enabled}
-          onchange={persist}
-        />
-      </label>
+        <!-- Repetition scheduling -->
+        <label class="flex cursor-pointer items-center justify-between border-b border-[#2a2720] py-4">
+          <div>
+            <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Spaced repetition scheduling</span>
+            <p class="mt-0.5 font-['DM_Mono'] text-[0.8rem] text-[#7a6e5e]">
+              {settings.repetition_scheduling_enabled
+                ? "Only shows cards that are due"
+                : "Shows all cards every session"}
+            </p>
+          </div>
+          <input
+            type="checkbox"
+            class="h-4 w-4 accent-[#c8a84b]"
+            bind:checked={settings.repetition_scheduling_enabled}
+            onchange={persist}
+          />
+        </label>
 
-      <!-- Difficult word frequency -->
-      <div class="rounded-xl border border-(--color-border) bg-(--color-card-bg) px-4 py-3.5">
-        <div class="mb-3 flex items-center justify-between">
-          <span class="text-[0.92rem]">Difficult word frequency</span>
-          <span class="text-[0.88rem] font-semibold text-(--color-accent)">
-            {settings.difficult_word_frequency}
-          </span>
-        </div>
-        <input
-          type="range"
-          min="1"
-          max="5"
-          step="1"
-          class="w-full accent-(--color-accent)"
-          bind:value={settings.difficult_word_frequency}
-          onchange={persist}
-        />
-        <div class="mt-1 flex justify-between text-[0.72rem] text-gray-400">
-          <span>Less</span>
-          <span class="text-center text-[0.72rem] text-gray-400">
-            {#if settings.difficult_word_frequency === 1}
-              No extra hard cards
-            {:else if settings.difficult_word_frequency === 5}
-              Double hard cards in session
-            {:else}
-              +{(settings.difficult_word_frequency - 1) * 25}% extra hard cards
-            {/if}
-          </span>
-          <span>More</span>
+        <!-- Difficult word frequency -->
+        <div class="border-b border-[#2a2720] py-4">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Difficult word frequency</span>
+            <span class="font-['DM_Mono'] text-[0.85rem] text-[color:var(--color-accent)]">
+              {settings.difficult_word_frequency}
+            </span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            class="w-full accent-[#c8a84b]"
+            bind:value={settings.difficult_word_frequency}
+            onchange={persist}
+          />
+          <div class="mt-2 flex justify-between font-['DM_Mono'] text-[0.75rem] text-[#5a5040]">
+            <span>Less</span>
+            <span>
+              {#if settings.difficult_word_frequency === 1}
+                No extra hard cards
+              {:else if settings.difficult_word_frequency === 5}
+                Double hard cards in session
+              {:else}
+                +{(settings.difficult_word_frequency - 1) * 25}% extra hard cards
+              {/if}
+            </span>
+            <span>More</span>
+          </div>
         </div>
       </div>
     </div>

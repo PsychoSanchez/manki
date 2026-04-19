@@ -42,23 +42,29 @@
     if (tab === "repetition") repetitionTab?.load();
     if (tab === "settings") settingsTab?.load();
   }
+
+  const tabLabels: Record<Tab, string> = {
+    search: "Search",
+    history: "History",
+    repetition: "Review",
+    settings: "Settings",
+  };
 </script>
 
 <div
-  class="flex h-full flex-col overflow-hidden bg-gray-100 text-gray-900 dark:bg-[#13131e] dark:text-gray-100"
+  class="flex h-full flex-col overflow-hidden bg-[#0e0d0b] text-[#e4dece]"
   class:no-animations={!animationsEnabled}
 >
   <!-- Tab navigation -->
-  <nav class="flex shrink-0 border-b border-(--color-border) bg-(--color-card-bg)">
+  <nav class="flex shrink-0 border-b border-[#2a2720] bg-[#0e0d0b]">
     {#each (["search", "history", "repetition", "settings"] as Tab[]) as tab}
       <button
         onclick={() => switchTab(tab)}
-        class="flex-1 cursor-pointer border-b-[3px] border-transparent bg-transparent px-0 py-3 font-[inherit] text-[0.9rem] text-gray-400 capitalize transition-colors duration-150 hover:text-gray-600"
+        class="flex-1 cursor-pointer border-b-[2px] border-transparent bg-transparent px-0 py-3.5 font-['DM_Mono'] text-[0.75rem] tracking-[0.1em] uppercase text-[#7a6e5e] transition-colors duration-150 hover:text-[#a89880]"
         class:border-b-[color:var(--color-accent)]={activeTab === tab}
         class:text-[color:var(--color-accent)]={activeTab === tab}
-        class:font-semibold={activeTab === tab}
       >
-        {tab}
+        {tabLabels[tab]}
       </button>
     {/each}
   </nav>
