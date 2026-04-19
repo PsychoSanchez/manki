@@ -7,6 +7,12 @@ export interface DictionaryEntry {
   typical_connections: string[];
 }
 
+export interface Settings {
+  animations_enabled: boolean;
+  repetition_scheduling_enabled: boolean;
+  difficult_word_frequency: number;
+}
+
 export interface Word {
   id: number;
   original: string;

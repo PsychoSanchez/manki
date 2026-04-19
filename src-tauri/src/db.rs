@@ -59,6 +59,14 @@ const SCHEMA: &str = "
         lemma_key   TEXT PRIMARY KEY,
         created_at  TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS settings (
+        id                            INTEGER PRIMARY KEY CHECK (id = 1),
+        animations_enabled            INTEGER NOT NULL DEFAULT 1,
+        repetition_scheduling_enabled INTEGER NOT NULL DEFAULT 1,
+        difficult_word_frequency      INTEGER NOT NULL DEFAULT 3
+    );
+    INSERT OR IGNORE INTO settings (id) VALUES (1);
 ";
 
 fn ensure_instance_id(conn: &Connection) -> Result<String> {

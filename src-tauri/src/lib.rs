@@ -29,6 +29,8 @@ pub fn run() {
             commands::get_cards_for_review,
             commands::mark_review,
             commands::remove_from_review_and_block,
+            commands::get_settings,
+            commands::save_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

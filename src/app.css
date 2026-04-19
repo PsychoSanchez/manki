@@ -65,6 +65,10 @@
   transform: perspective(1000px) rotateY(0deg);
 }
 
+.no-animations .flashcard-face {
+  transition: none;
+}
+
 @media (prefers-color-scheme: dark) {
   @theme {
     --color-accent: #818cf8;

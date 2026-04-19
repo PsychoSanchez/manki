@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { DictionaryEntry, Word } from "./types";
+import type { DictionaryEntry, Settings, Word } from "./types";
 
 export function lookupWord(word: string): Promise<DictionaryEntry> {
   return invoke("lookup_word", { word });
@@ -23,4 +23,12 @@ export function markReview(wordId: number, remembered: boolean): Promise<void> {
 
 export function removeFromReviewAndBlock(wordId: number): Promise<void> {
   return invoke("remove_from_review_and_block", { wordId });
+}
+
+export function getSettings(): Promise<Settings> {
+  return invoke("get_settings");
+}
+
+export function saveSettings(settings: Settings): Promise<void> {
+  return invoke("save_settings", { settings });
 }
