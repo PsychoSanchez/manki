@@ -20,3 +20,7 @@ export function getCardsForReview(): Promise<Word[]> {
 export function markReview(wordId: number, remembered: boolean): Promise<void> {
   return invoke("mark_review", { wordId, remembered });
 }
+
+export function removeFromReviewAndBlock(wordId: number): Promise<void> {
+  return invoke("remove_from_review_and_block", { wordId });
+}

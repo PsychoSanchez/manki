@@ -35,6 +35,10 @@
       if (currentWord === word) saved = true;
     } catch (err) {
       console.error("save_word error:", err);
+      const msg = String(err);
+      if (currentWord === word && msg.includes("blocked")) {
+        status = "This word is blocked and won't be saved to history.";
+      }
     }
   }
 

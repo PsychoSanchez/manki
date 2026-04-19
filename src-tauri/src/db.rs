@@ -54,6 +54,11 @@ const SCHEMA: &str = "
         reviewed_at TEXT NOT NULL,
         remembered  INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS blocked_words (
+        lemma_key   TEXT PRIMARY KEY,
+        created_at  TEXT NOT NULL
+    );
 ";
 
 fn ensure_instance_id(conn: &Connection) -> Result<String> {

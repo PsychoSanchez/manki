@@ -41,6 +41,17 @@ pub fn save_word(
     let display = word.trim().to_string();
     let key = lemma_key(&word);
 
+    let blocked: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM blocked_words WHERE lemma_key = ?1",
+            rusqlite::params![key],
+            |row| row.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    if blocked > 0 {
+        return Err("This word is blocked.".to_string());
+    }
+
     let updated = conn
         .execute(
             "UPDATE words SET translation = ?1, created_at = ?2, original = ?3, next_review_at = ?2
@@ -139,6 +150,34 @@ pub fn mark_review(
     conn.execute(
         "UPDATE words SET next_review_at = ?1 WHERE id = ?2",
         rusqlite::params![next_review.to_rfc3339(), word_id],
+    )
+    .map_err(|e| e.to_string())?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn remove_from_review_and_block(word_id: i64, state: State<'_, DbState>) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let original: String = conn
+        .query_row(
+            "SELECT original FROM words WHERE id = ?1",
+            rusqlite::params![word_id],
+            |row| row.get(0),
+        )
+        .map_err(|_| format!("Word id {word_id} not found"))?;
+
+    let key = lemma_key(&original);
+    let now = Utc::now().to_rfc3339();
+    conn.execute(
+        "INSERT OR IGNORE INTO blocked_words (lemma_key, created_at) VALUES (?1, ?2)",
+        rusqlite::params![key, now],
+    )
+    .map_err(|e| e.to_string())?;
+
+    conn.execute(
+        "DELETE FROM words WHERE id = ?1",
+        rusqlite::params![word_id],
     )
     .map_err(|e| e.to_string())?;
 
