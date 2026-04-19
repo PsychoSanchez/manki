@@ -8,9 +8,22 @@ use crate::models::{DictionaryEntry, Word};
 
 #[tauri::command]
 pub async fn lookup_word(word: String) -> Result<DictionaryEntry, String> {
-    tauri::async_runtime::spawn_blocking(move || dictionary::lookup_word(&word))
-        .await
-        .map_err(|e| e.to_string())?
+    let word2 = word.clone();
+
+    // DE lookup must run on a blocking thread — DictionaryServices requires the macOS main thread.
+    // spawn_blocking starts immediately, so it runs concurrently with the Wiktionary fetch below.
+    let de_handle = tauri::async_runtime::spawn_blocking(move || {
+        dictionary::run_lookup_de(&word2)
+            .ok_or_else(|| format!("No definition found for '{word2}'"))
+            .map(dictionary::parse_entry)
+    });
+
+    // Wiktionary fetch is purely async and runs on the tokio executor — no thread blocking.
+    let translation = dictionary::fetch_wiktionary_translation(&word).await;
+
+    let mut entry = de_handle.await.map_err(|e| e.to_string())??;
+    entry.translation = translation;
+    Ok(entry)
 }
 
 #[tauri::command]

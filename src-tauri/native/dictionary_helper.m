@@ -17,17 +17,11 @@ static void dcs_perform_sync_on_main(void (^block)(void)) {
     }
 }
 
-/// German–English resources on macOS are not always named with both substrings (e.g. "Oxford German Dictionary").
-static BOOL dcs_isGermanEnglish(NSString *n) {
-    if ([n localizedStandardContainsString:@"German"] && [n localizedStandardContainsString:@"English"])
-        return YES;
-    if ([n localizedStandardContainsString:@"Oxford German Dictionary"])
-        return YES;
-    return NO;
-}
-
 static BOOL dcs_isGermanExplanatory(NSString *n) {
-    if (dcs_isGermanEnglish(n))
+    // Exclude German–English bilingual dictionaries (Oxford German Dictionary, any German+English named dict).
+    if ([n localizedStandardContainsString:@"Oxford German Dictionary"])
+        return NO;
+    if ([n localizedStandardContainsString:@"German"] && [n localizedStandardContainsString:@"English"])
         return NO;
     if ([n localizedStandardContainsString:@"Duden"])
         return YES;
@@ -188,48 +182,3 @@ int dcs_lookup_de(const char *word, char *out, size_t out_len) {
     return result;
 }
 
-int dcs_lookup_ge(const char *word, char *out, size_t out_len) {
-    if (!word || !out || out_len < 2)
-        return 2;
-
-    __block int result = 1;
-    dcs_perform_sync_on_main(^{
-        @try {
-            NSString *nsw = [NSString stringWithUTF8String:word];
-            if (!nsw.length) {
-                result = 2;
-                return;
-            }
-            CFStringRef cfw = (__bridge CFStringRef)nsw;
-            CFRange range = CFRangeMake(0, CFStringGetLength(cfw));
-
-            CFTypeRef heap = DCSCopyAvailableDictionaries();
-            if (!heap) {
-                result = 1;
-                return;
-            }
-            NSArray *objects = dcs_dictionary_objects_copy(heap);
-            CFRelease(heap);
-
-            for (id o in objects) {
-                DCSDictionaryRef d = dcs_dictionary_from_id(o);
-                CFStringRef nm = DCSDictionaryGetName(d);
-                if (!nm)
-                    continue;
-                NSString *name = (__bridge NSString *)nm;
-                if (dcs_isGermanEnglish(name)) {
-                    CFStringRef def = DCSCopyTextDefinition(d, cfw, range);
-                    if (def) {
-                        result = dcs_copyCFString(def, out, out_len);
-                        CFRelease(def);
-                        return;
-                    }
-                }
-            }
-            result = 1;
-        } @catch (__unused NSException *exc) {
-            result = 9;
-        }
-    });
-    return result;
-}
