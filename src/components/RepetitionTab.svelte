@@ -67,7 +67,7 @@
 
     <!-- Flashcard -->
     <div
-      class="flashcard mb-3 h-[190px] w-[320px] cursor-pointer [perspective:1000px]"
+      class="flashcard mb-3 h-[190px] w-[320px] cursor-pointer shadow-[0_4px_18px_rgba(0,0,0,0.1)] [perspective:1000px]"
       class:flashcard-flipped={flipped}
       onclick={toggleFlip}
       role="button"

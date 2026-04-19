@@ -135,13 +135,24 @@ pub fn parse_entry(raw: String) -> DictionaryEntry {
 ///
 /// Returns up to three sense glosses joined with `"; "`, or `None` if the word
 /// is not found, the network is unavailable, or the request times out (3 s).
-pub async fn fetch_wiktionary_translation(word: &str, instance_id: &str) -> Option<String> {
-    // No trailing slash on the base: a trailing slash makes `push` add a segment after an empty
-    // one, producing `.../definition//Lemma` and a 404 HTML error from the REST router.
+/// Uppercases the first Unicode scalar (rest unchanged). Used when the REST title for a
+/// lowercase lemma is a different page (e.g. `hund` vs noun `Hund` on English Wiktionary).
+fn capitalize_first(s: &str) -> String {
+    let mut it = s.chars();
+    match it.next() {
+        None => String::new(),
+        Some(c) => c.to_uppercase().chain(it).collect(),
+    }
+}
+
+async fn fetch_wiktionary_definition_json(
+    title: &str,
+    instance_id: &str,
+) -> Option<serde_json::Value> {
     let mut url =
         reqwest::Url::parse("https://en.wiktionary.org/api/rest_v1/page/definition").ok()?;
-    // path_segments_mut().push() percent-encodes the segment (handles umlauts etc.)
-    url.path_segments_mut().ok()?.push(word);
+    // No trailing slash on the base — see comment in fetch path below.
+    url.path_segments_mut().ok()?.push(title);
 
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(3))
@@ -154,8 +165,10 @@ pub async fn fetch_wiktionary_translation(word: &str, instance_id: &str) -> Opti
         .ok()?;
 
     let body = client.get(url).send().await.ok()?.text().await.ok()?;
-    let resp: serde_json::Value = serde_json::from_str(&body).ok()?;
+    serde_json::from_str(&body).ok()
+}
 
+fn german_gloss_from_definition_json(resp: &serde_json::Value) -> Option<String> {
     let defs = resp["de"]
         .as_array()?
         .first()?
@@ -178,6 +191,40 @@ pub async fn fetch_wiktionary_translation(word: &str, instance_id: &str) -> Opti
     }
 }
 
+fn push_title_candidate(out: &mut Vec<String>, s: String) {
+    if !s.is_empty() && !out.iter().any(|x| x == &s) {
+        out.push(s);
+    }
+}
+
+/// Titles to try on English Wiktionary (page names are case-sensitive; lemmas differ by POS).
+fn wiktionary_titles_for_query(trimmed: &str) -> Vec<String> {
+    let mut titles = Vec::new();
+    push_title_candidate(&mut titles, trimmed.to_string());
+    push_title_candidate(&mut titles, capitalize_first(trimmed));
+    let lower = trimmed.to_lowercase();
+    push_title_candidate(&mut titles, lower.clone());
+    push_title_candidate(&mut titles, capitalize_first(&lower));
+    titles
+}
+
+pub async fn fetch_wiktionary_translation(word: &str, instance_id: &str) -> Option<String> {
+    let w = word.trim();
+    if w.is_empty() {
+        return None;
+    }
+
+    for title in wiktionary_titles_for_query(w) {
+        let Some(resp) = fetch_wiktionary_definition_json(&title, instance_id).await else {
+            continue;
+        };
+        if let Some(gloss) = german_gloss_from_definition_json(&resp) {
+            return Some(gloss);
+        }
+    }
+    None
+}
+
 /// Development helper for `cargo run --example dictionary_smoke` (process main thread).
 #[cfg(target_os = "macos")]
 #[doc(hidden)]
@@ -196,6 +243,25 @@ pub fn smoke_list_dictionary_catalog() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn capitalize_first_unicode() {
+        assert_eq!(capitalize_first("hund"), "Hund");
+        assert_eq!(capitalize_first("straße"), "Straße");
+        assert_eq!(capitalize_first("Hund"), "Hund");
+    }
+
+    #[test]
+    fn wiktionary_title_candidates_dedup() {
+        assert_eq!(
+            wiktionary_titles_for_query("hund"),
+            vec!["hund".to_string(), "Hund".to_string()]
+        );
+        let t = wiktionary_titles_for_query("Hund");
+        assert_eq!(t[0], "Hund");
+        assert_eq!(t.len(), 2);
+        assert!(t.contains(&"hund".to_string()));
+    }
 
     #[test]
     fn parse_entry_extracts_pos_typical_and_synonyms() {

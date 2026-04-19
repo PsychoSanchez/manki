@@ -2,7 +2,7 @@ use chrono::{DateTime, Duration, Utc};
 use rusqlite::Row;
 use tauri::State;
 
-use crate::db::{DbState, InstanceId};
+use crate::db::{lemma_key, DbState, InstanceId};
 use crate::dictionary;
 use crate::models::{DictionaryEntry, Word};
 
@@ -38,21 +38,31 @@ pub fn save_word(
 ) -> Result<Word, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
     let now = Utc::now().to_rfc3339();
+    let display = word.trim().to_string();
+    let key = lemma_key(&word);
 
-    conn.execute(
-        "INSERT INTO words (original, translation, language, created_at, next_review_at)
-         VALUES (?1, ?2, 'de', ?3, ?3)
-         ON CONFLICT(original) DO UPDATE SET
-           translation = excluded.translation",
-        rusqlite::params![word, translation, now],
-    )
-    .map_err(|e| e.to_string())?;
+    let updated = conn
+        .execute(
+            "UPDATE words SET translation = ?1, created_at = ?2, original = ?3, next_review_at = ?2
+             WHERE lower(trim(original)) = ?4",
+            rusqlite::params![translation, now, display, key],
+        )
+        .map_err(|e| e.to_string())?;
+
+    if updated == 0 {
+        conn.execute(
+            "INSERT INTO words (original, translation, language, created_at, next_review_at)
+             VALUES (?1, ?2, 'de', ?3, ?3)",
+            rusqlite::params![display, translation, now],
+        )
+        .map_err(|e| e.to_string())?;
+    }
 
     let w = conn
         .query_row(
             "SELECT id, original, translation, language, created_at, next_review_at
-             FROM words WHERE original = ?1",
-            rusqlite::params![word],
+             FROM words WHERE lower(trim(original)) = ?1",
+            rusqlite::params![key],
             row_to_word,
         )
         .map_err(|e| e.to_string())?;

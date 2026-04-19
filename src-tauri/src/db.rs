@@ -8,6 +8,29 @@ pub struct DbState(pub Mutex<Connection>);
 #[derive(Clone)]
 pub struct InstanceId(pub String);
 
+/// Case- and outer-whitespace-insensitive key for the same German lemma (history / SRS dedup).
+pub fn lemma_key(s: &str) -> String {
+    s.trim().to_lowercase()
+}
+
+fn migrate_word_lemma_uniqueness(conn: &Connection) -> Result<()> {
+    // Remove duplicate saved words that differ only by casing / surrounding spaces (keep oldest id).
+    conn.execute(
+        "DELETE FROM words WHERE id IN (
+            SELECT w1.id FROM words AS w1
+            INNER JOIN words AS w2
+              ON lower(trim(w1.original)) = lower(trim(w2.original))
+             AND w1.id > w2.id
+        )",
+        [],
+    )?;
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_words_lemma_key ON words ((lower(trim(original))))",
+        [],
+    )?;
+    Ok(())
+}
+
 const SCHEMA: &str = "
     PRAGMA foreign_keys = ON;
 
@@ -55,6 +78,7 @@ fn ensure_instance_id(conn: &Connection) -> Result<String> {
 pub fn init_db(db_path: PathBuf) -> Result<(Connection, String)> {
     let conn = Connection::open(db_path)?;
     conn.execute_batch(SCHEMA)?;
+    migrate_word_lemma_uniqueness(&conn)?;
     let instance_id = ensure_instance_id(&conn)?;
     Ok((conn, instance_id))
 }
