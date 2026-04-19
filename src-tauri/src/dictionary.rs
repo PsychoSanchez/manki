@@ -135,7 +135,7 @@ pub fn parse_entry(raw: String) -> DictionaryEntry {
 ///
 /// Returns up to three sense glosses joined with `"; "`, or `None` if the word
 /// is not found, the network is unavailable, or the request times out (3 s).
-pub async fn fetch_wiktionary_translation(word: &str) -> Option<String> {
+pub async fn fetch_wiktionary_translation(word: &str, instance_id: &str) -> Option<String> {
     // No trailing slash on the base: a trailing slash makes `push` add a segment after an empty
     // one, producing `.../definition//Lemma` and a 404 HTML error from the REST router.
     let mut url =
@@ -145,7 +145,11 @@ pub async fn fetch_wiktionary_translation(word: &str) -> Option<String> {
 
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(3))
-        .user_agent(concat!("manki/", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!(
+            "manki/{} instance_id/{}",
+            env!("CARGO_PKG_VERSION"),
+            instance_id
+        ))
         .build()
         .ok()?;
 

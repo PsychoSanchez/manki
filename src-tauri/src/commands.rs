@@ -2,13 +2,17 @@ use chrono::{DateTime, Duration, Utc};
 use rusqlite::Row;
 use tauri::State;
 
-use crate::db::DbState;
+use crate::db::{DbState, InstanceId};
 use crate::dictionary;
 use crate::models::{DictionaryEntry, Word};
 
 #[tauri::command]
-pub async fn lookup_word(word: String) -> Result<DictionaryEntry, String> {
+pub async fn lookup_word(
+    word: String,
+    instance_id: State<'_, InstanceId>,
+) -> Result<DictionaryEntry, String> {
     let word2 = word.clone();
+    let iid = instance_id.0.clone();
 
     // DE lookup must run on a blocking thread — DictionaryServices requires the macOS main thread.
     // spawn_blocking starts immediately, so it runs concurrently with the Wiktionary fetch below.
@@ -19,7 +23,7 @@ pub async fn lookup_word(word: String) -> Result<DictionaryEntry, String> {
     });
 
     // Wiktionary fetch is purely async and runs on the tokio executor — no thread blocking.
-    let translation = dictionary::fetch_wiktionary_translation(&word).await;
+    let translation = dictionary::fetch_wiktionary_translation(&word, &iid).await;
 
     let mut entry = de_handle.await.map_err(|e| e.to_string())??;
     entry.translation = translation;

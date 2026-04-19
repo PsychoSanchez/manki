@@ -17,8 +17,9 @@ pub fn run() {
                 .expect("could not resolve app data dir")
                 .join("manki.db");
             std::fs::create_dir_all(db_path.parent().unwrap()).ok();
-            let conn = db::init_db(db_path).expect("failed to initialize database");
+            let (conn, instance_id) = db::init_db(db_path).expect("failed to initialize database");
             app.manage(DbState(std::sync::Mutex::new(conn)));
+            app.manage(db::InstanceId(instance_id));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
