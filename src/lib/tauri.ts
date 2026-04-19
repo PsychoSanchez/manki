@@ -1,0 +1,22 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { DictionaryEntry, Word } from "./types";
+
+export function lookupWord(word: string): Promise<DictionaryEntry> {
+  return invoke("lookup_word", { word });
+}
+
+export function saveWord(word: string, translation: string): Promise<void> {
+  return invoke("save_word", { word, translation });
+}
+
+export function getHistory(): Promise<Word[]> {
+  return invoke("get_history");
+}
+
+export function getCardsForReview(): Promise<Word[]> {
+  return invoke("get_cards_for_review");
+}
+
+export function markReview(wordId: number, remembered: boolean): Promise<void> {
+  return invoke("mark_review", { wordId, remembered });
+}

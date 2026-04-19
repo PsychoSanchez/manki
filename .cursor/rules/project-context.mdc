@@ -7,8 +7,8 @@ alwaysApply: true
 
 **What it is:** Desktop app (**Tauri v2**) named **Manki** — German word **lookup** (system dictionary on macOS via Objective‑C helper + Rust bridge), **SQLite** persistence (`manki.db` in app data), and **spaced repetition** (saved words, review queue, history).
 
-**Frontend:** Vanilla **HTML/CSS/JS** in `src/` (`index.html`, `main.js`, `styles.css`). UI talks to Rust via `invoke` (`lookup_word`, `save_word`, `get_history`, `get_cards_for_review`, `mark_review`).
+**Frontend:** **Svelte 5 + TypeScript + Tailwind CSS v4**, bundled with **Vite**. Entry: `index.html` (root) → `src/main.ts` → `src/App.svelte`. Components in `src/components/` (`SearchTab.svelte`, `HistoryTab.svelte`, `RepetitionTab.svelte`). Typed Tauri wrappers in `src/lib/tauri.ts`; shared types in `src/lib/types.ts`. Formatted with **Prettier** (plugins: `prettier-plugin-svelte`, `prettier-plugin-tailwindcss`). UI talks to Rust via `invoke` (`lookup_word`, `save_word`, `get_history`, `get_cards_for_review`, `mark_review`).
 
 **Backend:** Rust in `src-tauri/src/` — `lib.rs` (app setup, DB state, command registration), `commands.rs` (Tauri handlers), `db.rs` (schema + `rusqlite`), `models.rs` (shared types), `dictionary.rs` (lookup pipeline). Native macOS code under `src-tauri/native/`; `build.rs` wires it. Optional smoke: `src-tauri/examples/`.
 
-**Conventions:** Match existing patterns; keep frontend minimal (no framework unless the project moves that way). Package name in `package.json` may still say `funki`; product/bundle name is **Manki**.
+**Conventions:** Match existing patterns. Svelte 5 runes (`$state`, `$derived`, `$effect`) over the old options API. Tailwind utility classes first; keep custom CSS in `src/app.css` only for things utilities cannot express (e.g. 3D transforms). Package name in `package.json` may still say `funki`; product/bundle name is **Manki**.

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #646cff;
+  --color-accent-dark: #535bf2;
+  --color-card-bg: #ffffff;
+  --color-border: #e0e0e0;
+}
+
+@layer base {
+  :root {
+    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* Flashcard 3D flip — not expressible with utilities alone */
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard-flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 1.25rem;
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+}
+
+.flashcard-back-face {
+  transform: rotateY(180deg);
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-accent: #818cf8;
+    --color-accent-dark: #6366f1;
+    --color-card-bg: #1e1e2e;
+    --color-border: #2e2e42;
+  }
+}
