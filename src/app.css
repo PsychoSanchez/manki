@@ -24,6 +24,23 @@
   * {
     box-sizing: border-box;
   }
+
+  ::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a2720;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d3830;
+  }
 }
 
 /* Flashcard flip — each face carries its own perspective() so no element

@@ -8,6 +8,11 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
+    hmr: {
+      protocol: "ws",
+      host: "localhost",
+      port: 1420,
+    },
   },
   build: {
     target: ["es2021", "chrome100", "safari13"],
