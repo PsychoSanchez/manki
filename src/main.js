@@ -28,6 +28,33 @@ const statusEl      = document.getElementById('search-status');
 const definitionBox = document.getElementById('definition-box');
 const savedBadge    = document.getElementById('saved-badge');
 
+let currentWord = '';
+let pendingSave  = null;
+let saveTimer    = null;
+
+function scheduleSave(word, translation) {
+  pendingSave = { word, translation };
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 3000);
+}
+
+async function flushSave() {
+  if (!pendingSave) return;
+  const { word, translation } = pendingSave;
+  pendingSave = null;
+  try {
+    await invoke('save_word', { word, translation });
+    if (currentWord === word) savedBadge.classList.remove('hidden');
+  } catch (err) {
+    console.error('save_word error:', err);
+  }
+}
+
+searchInput.addEventListener('blur', () => {
+  clearTimeout(saveTimer);
+  flushSave();
+});
+
 const handleSearch = debounce(async (raw) => {
   const word = raw.trim();
   if (!word) {
@@ -37,22 +64,36 @@ const handleSearch = debounce(async (raw) => {
     return;
   }
 
+  currentWord = word;
   statusEl.textContent = 'Looking up…';
   savedBadge.classList.add('hidden');
   definitionBox.classList.add('hidden');
 
   try {
-    const definition = await invoke('lookup_word', { word });
-    definitionBox.textContent = definition;
+    const entry = await invoke('lookup_word', { word });
+    if (currentWord !== word) return; // stale response
+
+    let html = '';
+    if (entry.part_of_speech)
+      html += `<span class="pos-label">${escapeHtml(entry.part_of_speech)}</span>`;
+    if (entry.translation)
+      html += `<p class="translation-text">${escapeHtml(entry.translation)}</p>`;
+    if (entry.definition)
+      html += `<p class="def-text">${escapeHtml(entry.definition)}</p>`;
+    if (entry.synonyms.length)
+      html += `<div class="syn-block"><strong>Synonyme:</strong> ${escapeHtml(entry.synonyms.join(', '))}</div>`;
+    if (entry.typical_connections.length)
+      html += `<div class="tv-block"><strong>Verbindungen:</strong> ${escapeHtml(entry.typical_connections.join(', '))}</div>`;
+    html += `<details><summary>Volltext</summary><pre class="raw-text">${escapeHtml(entry.raw)}</pre></details>`;
+    definitionBox.innerHTML = html;
     definitionBox.classList.remove('hidden');
     statusEl.textContent = '';
 
-    // Use first non-empty line as the card "translation" (the short summary)
-    const shortDef = definition.split('\n').find(l => l.trim()) || definition.slice(0, 300);
-    await invoke('save_word', { word, translation: shortDef.slice(0, 300) });
-    savedBadge.classList.remove('hidden');
+    const translation = (entry.translation || entry.definition || entry.raw).slice(0, 300);
+    scheduleSave(word, translation);
   } catch (err) {
-    definitionBox.textContent = String(err);
+    if (currentWord !== word) return;
+    definitionBox.innerHTML = `<p class="error-text">${escapeHtml(String(err))}</p>`;
     definitionBox.classList.remove('hidden');
     statusEl.textContent = '';
   }

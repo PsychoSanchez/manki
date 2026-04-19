@@ -11,6 +11,16 @@ pub struct Word {
     pub next_review_at: DateTime<Utc>,
 }
 
+#[derive(Debug, Serialize)]
+pub struct DictionaryEntry {
+    pub raw: String,
+    pub part_of_speech: Option<String>,
+    pub definition: Option<String>,
+    pub translation: Option<String>,
+    pub synonyms: Vec<String>,
+    pub typical_connections: Vec<String>,
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ReviewSession {
     pub id: i64,

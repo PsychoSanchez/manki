@@ -1,6 +1,6 @@
 mod commands;
 mod db;
-mod dictionary;
+pub mod dictionary;
 mod models;
 
 use db::DbState;

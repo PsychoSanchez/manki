@@ -1,0 +1,14 @@
+---
+description: Manki project intent and layout (always read first)
+alwaysApply: true
+---
+
+# Manki — project context
+
+**What it is:** Desktop app (**Tauri v2**) named **Manki** — German word **lookup** (system dictionary on macOS via Objective‑C helper + Rust bridge), **SQLite** persistence (`manki.db` in app data), and **spaced repetition** (saved words, review queue, history).
+
+**Frontend:** Vanilla **HTML/CSS/JS** in `src/` (`index.html`, `main.js`, `styles.css`). UI talks to Rust via `invoke` (`lookup_word`, `save_word`, `get_history`, `get_cards_for_review`, `mark_review`).
+
+**Backend:** Rust in `src-tauri/src/` — `lib.rs` (app setup, DB state, command registration), `commands.rs` (Tauri handlers), `db.rs` (schema + `rusqlite`), `models.rs` (shared types), `dictionary.rs` (lookup pipeline). Native macOS code under `src-tauri/native/`; `build.rs` wires it. Optional smoke: `src-tauri/examples/`.
+
+**Conventions:** Match existing patterns; keep frontend minimal (no framework unless the project moves that way). Package name in `package.json` may still say `funki`; product/bundle name is **Manki**.

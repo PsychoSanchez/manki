@@ -4,11 +4,13 @@ use tauri::State;
 
 use crate::db::DbState;
 use crate::dictionary;
-use crate::models::Word;
+use crate::models::{DictionaryEntry, Word};
 
 #[tauri::command]
-pub fn lookup_word(word: String) -> Result<String, String> {
-    dictionary::lookup_word(&word)
+pub async fn lookup_word(word: String) -> Result<DictionaryEntry, String> {
+    tauri::async_runtime::spawn_blocking(move || dictionary::lookup_word(&word))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
