@@ -207,7 +207,7 @@
         <!-- Flashcard -->
         <!-- svelte-ignore a11y_click_events_have_key_events Space/Enter handled by @tanstack/svelte-hotkeys -->
         <div
-          class="flashcard relative mb-4 h-[220px] w-[340px] cursor-pointer"
+          class="flashcard relative mb-4 h-55 w-85 cursor-pointer"
           style="box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 1px 0 #2a2720;"
           class:flashcard-flipped={flipped}
           onclick={toggleFlip}
@@ -217,7 +217,7 @@
         >
           <div class="flashcard-inner">
             <!-- Front: word -->
-            <div class="flashcard-face flashcard-front-face bg-[#181612]">
+            <div class="flashcard-face flashcard-front-face bg-card-bg">
               <div class="flex flex-col items-center gap-3">
                 <span class="font-['Cormorant_Garamond'] text-[2.2rem] font-bold leading-none text-[#e4dece]">
                   {currentCard?.original ?? ""}
@@ -228,7 +228,7 @@
               </div>
             </div>
             <!-- Back: translation -->
-            <div class="flashcard-face flashcard-back-face bg-[color:var(--color-accent)]">
+            <div class="flashcard-face flashcard-back-face bg-accent">
               <p class="font-['Lora'] text-[1.05rem] leading-relaxed text-[#1a1712]">
                 {currentCard?.translation ?? ""}
               </p>

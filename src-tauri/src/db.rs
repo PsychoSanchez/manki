@@ -62,7 +62,6 @@ const SCHEMA: &str = "
 
     CREATE TABLE IF NOT EXISTS settings (
         id                            INTEGER PRIMARY KEY CHECK (id = 1),
-        animations_enabled            INTEGER NOT NULL DEFAULT 1,
         repetition_scheduling_enabled INTEGER NOT NULL DEFAULT 1,
         difficult_word_frequency      INTEGER NOT NULL DEFAULT 3
     );

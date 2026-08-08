@@ -25,7 +25,6 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::lookup_word,
             commands::save_word,
-            commands::get_history,
             commands::get_cards_for_review,
             commands::mark_review,
             commands::remove_from_review_and_block,
