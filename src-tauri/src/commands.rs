@@ -80,24 +80,6 @@ pub fn save_word(
     Ok(w)
 }
 
-#[tauri::command]
-pub fn get_history(state: State<'_, DbState>) -> Result<Vec<Word>, String> {
-    let conn = state.0.lock().map_err(|e| e.to_string())?;
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, original, translation, language, created_at, next_review_at
-             FROM words ORDER BY created_at DESC",
-        )
-        .map_err(|e| e.to_string())?;
-
-    let words = stmt
-        .query_map([], row_to_word)
-        .map_err(|e| e.to_string())?
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| e.to_string())?;
-    Ok(words)
-}
-
 fn load_settings(conn: &rusqlite::Connection) -> Settings {
     conn.query_row(
         "SELECT animations_enabled, repetition_scheduling_enabled, difficult_word_frequency
@@ -105,14 +87,12 @@ fn load_settings(conn: &rusqlite::Connection) -> Settings {
         [],
         |row| {
             Ok(Settings {
-                animations_enabled: row.get::<_, i64>(0)? != 0,
                 repetition_scheduling_enabled: row.get::<_, i64>(1)? != 0,
                 difficult_word_frequency: row.get::<_, i64>(2)?,
             })
         },
     )
     .unwrap_or(Settings {
-        animations_enabled: true,
         repetition_scheduling_enabled: true,
         difficult_word_frequency: 3,
     })
@@ -131,7 +111,6 @@ pub fn save_settings(settings: Settings, state: State<'_, DbState>) -> Result<()
         "UPDATE settings SET animations_enabled = ?1, repetition_scheduling_enabled = ?2,
          difficult_word_frequency = ?3 WHERE id = 1",
         rusqlite::params![
-            settings.animations_enabled as i64,
             settings.repetition_scheduling_enabled as i64,
             settings.difficult_word_frequency,
         ],
@@ -180,8 +159,7 @@ pub fn get_cards_for_review(state: State<'_, DbState>) -> Result<Vec<Word>, Stri
         let extra_count =
             (due_words.len() as i64 * (settings.difficult_word_frequency - 1) / 4) as usize;
         if extra_count > 0 {
-            let due_ids: std::collections::HashSet<i64> =
-                due_words.iter().map(|w| w.id).collect();
+            let due_ids: std::collections::HashSet<i64> = due_words.iter().map(|w| w.id).collect();
             let mut stmt = conn
                 .prepare(
                     "SELECT w.id, w.original, w.translation, w.language, w.created_at, w.next_review_at

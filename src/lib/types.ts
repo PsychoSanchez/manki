@@ -8,7 +8,6 @@ export interface DictionaryEntry {
 }
 
 export interface Settings {
-  animations_enabled: boolean;
   repetition_scheduling_enabled: boolean;
   difficult_word_frequency: number;
 }

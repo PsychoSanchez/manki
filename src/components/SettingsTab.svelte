@@ -8,7 +8,6 @@
   let { onSettingsChange }: Props = $props();
 
   let settings = $state<Settings>({
-    animations_enabled: true,
     repetition_scheduling_enabled: true,
     difficult_word_frequency: 3,
   });
@@ -30,26 +29,15 @@
     <p class="text-center font-['DM_Mono'] text-[0.88rem] text-[#7a6e5e]">Loading…</p>
   {:else}
     <div class="flex flex-col">
-      <div class="mb-6 border-b border-[#2a2720] pb-4">
+      <div class="mb-6 border-b border-border pb-4">
         <h2 class="font-['Cormorant_Garamond'] text-[1.6rem] font-semibold text-[#e4dece]">
           Settings
         </h2>
       </div>
 
       <div class="flex flex-col">
-        <!-- Animations -->
-        <label class="flex cursor-pointer items-center justify-between border-b border-[#2a2720] py-4">
-          <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Card flip animations</span>
-          <input
-            type="checkbox"
-            class="h-4 w-4 accent-[#c8a84b]"
-            bind:checked={settings.animations_enabled}
-            onchange={persist}
-          />
-        </label>
-
         <!-- Repetition scheduling -->
-        <label class="flex cursor-pointer items-center justify-between border-b border-[#2a2720] py-4">
+        <label class="flex cursor-pointer items-center justify-between border-b border-border py-4">
           <div>
             <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Spaced repetition scheduling</span>
             <p class="mt-0.5 font-['DM_Mono'] text-[0.8rem] text-[#7a6e5e]">
@@ -60,17 +48,17 @@
           </div>
           <input
             type="checkbox"
-            class="h-4 w-4 accent-[#c8a84b]"
+            class="h-4 w-4 accent-accent"
             bind:checked={settings.repetition_scheduling_enabled}
             onchange={persist}
           />
         </label>
 
         <!-- Difficult word frequency -->
-        <div class="border-b border-[#2a2720] py-4">
+        <div class="border-b border-border py-4">
           <div class="mb-3 flex items-center justify-between">
             <span class="font-['Lora'] text-[0.95rem] text-[#e4dece]">Difficult word frequency</span>
-            <span class="font-['DM_Mono'] text-[0.85rem] text-[color:var(--color-accent)]">
+            <span class="font-['DM_Mono'] text-[0.85rem] text-accent">
               {settings.difficult_word_frequency}
             </span>
           </div>
@@ -79,7 +67,7 @@
             min="1"
             max="5"
             step="1"
-            class="w-full accent-[#c8a84b]"
+            class="w-full accent-accent"
             bind:value={settings.difficult_word_frequency}
             onchange={persist}
           />

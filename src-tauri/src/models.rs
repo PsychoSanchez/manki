@@ -23,15 +23,14 @@ pub struct DictionaryEntry {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Settings {
-    pub animations_enabled: bool,
     pub repetition_scheduling_enabled: bool,
     pub difficult_word_frequency: i64,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ReviewSession {
-    pub id: i64,
-    pub word_id: i64,
-    pub reviewed_at: DateTime<Utc>,
-    pub remembered: bool,
-}
+// #[derive(Debug, Serialize, Deserialize)]
+// pub struct ReviewSession {
+//     pub id: i64,
+//     pub word_id: i64,
+//     pub reviewed_at: DateTime<Utc>,
+//     pub remembered: bool,
+// }
